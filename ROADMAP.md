@@ -76,4 +76,4 @@ The [RFC index](CONFORMANCE.md#rfc-index) separates explicit review topics, docu
   - [Neighbor lifetime](PROOFS.md#lldp-neighbor-lifetime) handles refresh, expiry and zero-TTL withdrawal per receiving port.
   - Next, check Ethernet framing and padding for the minimal LLDPDU before updating neighbors.
 - IGMP snooping and QinQ, each with its own packet and state model.
-- Once the switch API works independently, evaluate a Rattler NOS adapter. Replay port events and compare the predicted output frames before enabling transmission.
+- Once the switch API works independently, evaluate a Qedran NOS adapter. Replay port events and compare the predicted output frames before enabling transmission.

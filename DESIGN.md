@@ -1,6 +1,6 @@
 # Switch contract
 
-The unit of reasoning is one bridge. A single writer supplies an ordered stream of events. A pure Rattler transition consumes the state, optional Ethernet bytes and event, returning the next state and a list of (port, bytes) pairs in ascending port order. Only a receive event carries bytes. A malformed event has no effect. Time advances only through an explicit monotone tick.
+The unit of reasoning is one bridge. A single writer supplies an ordered stream of events. A pure Qedran transition consumes the state, optional Ethernet bytes and event, returning the next state and a list of (port, bytes) pairs in ascending port order. Only a receive event carries bytes. A malformed event has no effect. Time advances only through an explicit monotone tick.
 
 ## Data path
 
@@ -18,7 +18,7 @@ An absent ACL permits. An attached ACL evaluates ordered source MAC, destination
 
 Validate the whole candidate before replacing a configuration with matching generation. Commit the new generation, clear the FDB and reset port forwarding to discarding together. Reject stale STP snapshots by configuration generation and update sequence. Rejection preserves all prior state.
 
-The test interface carries bounded records between a Go harness and a Rattler process. Go owns external I/O and an independent oracle. The core never reads the clock, a TAP device or an operating system configuration.
+The test interface carries bounded records between a Go harness and a Qedran process. Go owns external I/O and an independent oracle. The core never reads the clock, a TAP device or an operating system configuration.
 
 ## Components and ownership
 
@@ -256,7 +256,7 @@ The [codec](rstp/src/lib.rt) handles one unpadded payload. This narrow profile f
 | 27–34 | Message age, maximum age, hello time and forward delay, each a 16-bit count of 1/256-second ticks |
 | 35 | Version 1 length, zero |
 
-All multibyte fields use network byte order. The codec shares the [pinned field type](https://github.com/glebvmx/rattler-stp/blob/v0.1.0/codec/src/lib.rt) with classic STP. Use `rstp::decode` and `rstp::encode` for this profile. The classic codec applies different flag and port rules. A structurally valid payload may have expired timers, an unassigned port or inconsistent role flags. Decoding grants no forwarding permission. The test driver exposes inspection separately from the Ethernet II data path. No BPDU is generated or consumed by the bridge transition.
+All multibyte fields use network byte order. The codec shares the [pinned field type](https://github.com/glebvmx/stp/blob/v0.1.0/codec/src/lib.rt) with classic STP. Use `rstp::decode` and `rstp::encode` for this profile. The classic codec applies different flag and port rules. A structurally valid payload may have expired timers, an unassigned port or inconsistent role flags. Decoding grants no forwarding permission. The test driver exposes inspection separately from the Ethernet II data path. No BPDU is generated or consumed by the bridge transition.
 
 ## RST BPDU framing
 
@@ -281,7 +281,7 @@ The [flag layout](https://www.cisco.com/en/US/docs/general/Test/dwerblo/broken_g
 
 For a decoded payload `b`, `rstp::message(b, local)` adds the receiving Port ID to the four advertised priority fields. `rstp::root_path(message, cost)` adds the local cost to the advertised cost. Both costs are unsigned 32-bit values. The intermediate sum uses 64 bits and a sum above 4,294,967,295 returns `None`. This is the model's overflow policy. Zero local cost is permitted for arithmetic experiments.
 
-The [pinned comparator](https://github.com/glebvmx/rattler-stp/blob/v0.1.0/election/src/lib.rt) prefers the lower value at the first difference in root ID, cost, sender bridge ID, sender Port ID and receiving Port ID. All priority bits are included. The [vector construction](https://picture.iczhiku.com/resource/eetop/SyiGpsFWqELwKVnM.pdf#page=156) assumes the caller supplies the receiving Port ID and applies the local metric once to received information.
+The [pinned comparator](https://github.com/glebvmx/stp/blob/v0.1.0/election/src/lib.rt) prefers the lower value at the first difference in root ID, cost, sender bridge ID, sender Port ID and receiving Port ID. All priority bits are included. The [vector construction](https://picture.iczhiku.com/resource/eetop/SyiGpsFWqELwKVnM.pdf#page=156) assumes the caller supplies the receiving Port ID and applies the local metric once to received information.
 
 ## Root port selection
 
