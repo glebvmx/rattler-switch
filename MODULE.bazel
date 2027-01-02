@@ -5,13 +5,13 @@ bazel_dep(name = "rattle_net_acl", version = "0.0.2")
 
 archive_override(
     module_name = "rattler_stp",
-    urls = ["https://github.com/glebvmx/rattler-stp/releases/download/v0.1.0/rattler-stp-0.1.0.tar.gz"],
+    urls = ["https://github.com/glebvmx/stp/releases/download/v0.1.0/rattler-stp-0.1.0.tar.gz"],
     integrity = "sha256-L0PRiK6rrMzvRgZzfeeqk63Np5uNIdtpCE0/DkW1w+I=",
     strip_prefix = "rattler-stp-0.1.0",
 )
 archive_override(
     module_name = "rattle_net_acl",
-    urls = ["https://github.com/glebvmx/rattle-acl-engine/releases/download/v0.0.2/rattle_net_acl-0.0.2.tar.gz"],
+    urls = ["https://github.com/glebvmx/acl-engine/releases/download/v0.0.2/rattle_net_acl-0.0.2.tar.gz"],
     integrity = "sha256-hzilhLIrkHfVnMvguMBPZ0gf5noUf6zX2PyIJ0xH+AU=",
     strip_prefix = "rattle_net_acl-0.0.2",
 )
