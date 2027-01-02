@@ -1,15 +1,15 @@
 # Evidence matrix
 
-The [v0.1.11 release notes](https://github.com/glebvmx/rattler-switch/releases/tag/v0.1.11) freeze the P01–P16 results, indexed FDB, port flush and RSTP through target selection at [fc489b8](https://github.com/glebvmx/rattler-switch/commit/fc489b89c1743c26d6d8993af1f19496a25aa110). The [framing proofs](#rst-bpdu-framing) were added on the development branch after that release.
+The [v0.1.11 release notes](https://github.com/glebvmx/l2-switch/releases/tag/v0.1.11) freeze the P01–P16 results, indexed FDB, port flush and RSTP through target selection at [fc489b8](https://github.com/glebvmx/l2-switch/commit/fc489b89c1743c26d6d8993af1f19496a25aa110). The [framing proofs](#rst-bpdu-framing) were added on the development branch after that release.
 
-The P01–P16 matrix for the 0.1.0 source series applies to the implementation and proof inputs checked at [3f32bbb](https://github.com/glebvmx/rattler-switch/commit/3f32bbb7b6c1731e2bc07368a44594a98f24a0cb) on x86-64 Linux. For the exact release revision, full stand digest and source archive digest, consult the [release notes](https://github.com/glebvmx/rattler-switch/releases). The [stand record](evidence/README.md) identifies the checked inputs and results.
+The P01–P16 matrix for the 0.1.0 source series applies to the implementation and proof inputs checked at [3f32bbb](https://github.com/glebvmx/l2-switch/commit/3f32bbb7b6c1731e2bc07368a44594a98f24a0cb) on x86-64 Linux. For the exact release revision, full stand digest and source archive digest, consult the [release notes](https://github.com/glebvmx/l2-switch/releases). The [stand record](evidence/README.md) identifies the checked inputs and results.
 
 The library functions carry total Rattler contracts. The [bridge entry point](bridge/src/lib.rt) refines [the transition](bridge/specs/Lib.antt). The proof modules below use those same definitions. Each ID names an argument in that chain. Bounds safety is a family of generated verification conditions. The remaining rows use named AnTT declarations in addition to the generated obligations.
 
 | ID | Checked property and scope | Checked declarations and implementation |
 |---|---|---|
 | P01 | Both round trips and validity on successful parse of octets | [Roundtrip](ethernet/specs/Roundtrip.antt) `frame_roundtrip`, `parsed-valid`, `wire_roundtrip` and [parse, serialize](ethernet/src/lib.rt) |
-| P02 | Index, slice, word and arithmetic safety under each function's preconditions on the selected target | Total crates listed in [the original switch manifest](https://github.com/glebvmx/rattler-switch/blob/3f32bbb7b6c1731e2bc07368a44594a98f24a0cb/ci/switch.sha256), including [ports.index](ports/src/lib.rt), [IPv4 reads](policy/src/lib.rt) and [step](bridge/src/lib.rt). Excludes the stream adapter and resource limits |
+| P02 | Index, slice, word and arithmetic safety under each function's preconditions on the selected target | Total crates listed in [the original switch manifest](https://github.com/glebvmx/l2-switch/blob/3f32bbb7b6c1731e2bc07368a44594a98f24a0cb/ci/switch.sha256), including [ports.index](ports/src/lib.rt), [IPv4 reads](policy/src/lib.rt) and [step](bridge/src/lib.rt). Excludes the stream adapter and resource limits |
 | P03 | Both endpoints admit the same VID. Reparsed output recovers it, including PVID and priority tags | [VLAN lemmas](vlan/specs/Lemmas.antt) `classified-member`, `classified-delivery`, `tagged-output`, `untagged-output`, `reclassifies`, [Wire](bridge/proofs/Wire.antt) `wire-constraints` |
 | P04 | An output with the ingress ID implies hairpin | [Pipeline](bridge/proofs/Pipeline.antt) `ingress-key`, `constraints`, `no-hairpin` and [path](control/src/lib.rt) |
 | P05 | Forwarding requires administrative enable, no blocked role and mode 2 on both ends | Pipeline `ingress-iff`, `open-link`, `constraints`, [SwitchLaw](model/src/Lib.antt) `forwarding` and [from_stp](ports/src/lib.rt) |
@@ -108,7 +108,7 @@ The [stream test](harness/arrival_test.go) checks full rows and uses sorted netw
 
 ## RSTP flags and priorities
 
-The [priority proofs](rstp/specs/Priority.antt) use the [pinned election specification](https://github.com/glebvmx/rattler-stp/blob/v0.1.0/election/specs/Lib.antt) for vectors, cost addition and ordering. The [implementation](rstp/src/lib.rt) accepts a 32-bit local cost and satisfies the same mathematical addition contract. The dependency's executable addition takes a 16-bit local cost.
+The [priority proofs](rstp/specs/Priority.antt) use the [pinned election specification](https://github.com/glebvmx/stp/blob/v0.1.0/election/specs/Lib.antt) for vectors, cost addition and ordering. The [implementation](rstp/src/lib.rt) accepts a 32-bit local cost and satisfies the same mathematical addition contract. The dependency's executable addition takes a 16-bit local cost.
 
 | Property | Checked result |
 |---|---|
@@ -618,7 +618,7 @@ The [Go oracle](harness/lldp_test.go) walks declared TLV lengths and compares ac
 
 ## Trusted base and limits
 
-Follow the [Rattler threat model](https://github.com/glebvmx/rattler/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md). Trust includes the AnTT kernel, elaborator, enabled native operations and cache handling, source lowering to MIR, contract interpretation, formal semantics, library contracts, bootstrapped tools, build rules and machine models. Check the actual linked verdict for assumptions. Resource exhaustion can abort execution.
+Follow the [Rattler threat model](https://github.com/glebvmx/qedran/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md). Trust includes the AnTT kernel, elaborator, enabled native operations and cache handling, source lowering to MIR, contract interpretation, formal semantics, library contracts, bootstrapped tools, build rules and machine models. Check the actual linked verdict for assumptions. Resource exhaustion can abort execution.
 
 No claim extends to Go, TAP, the host kernel, physical delivery, topology convergence or global loop freedom. Protocol interpretation and external state inputs require separate review.
 
@@ -626,9 +626,9 @@ No claim extends to Go, TAP, the host kernel, physical delivery, topology conver
 
 Use an exclusive, clean Linux x86-64 AVX2 workspace with tools outside the repository. Set `STAND` to a directory containing the exact paths in [the input manifest](ci/inputs.sha256). Verify the manifest against independently reviewed sources.
 
-- Restore the [Control A pair](https://github.com/glebvmx/rattler/blob/256d6d17c77efbc04f4a104b985e787e0773b542/ci/stand/compiler.sha256) in a clean checkout of Rattle at `3237c1496bb7566637d2bacf51c67d8c984d4e56`. These retained tools are external prerequisites. A fresh compiler build does not identify the reference pair.
-- Use [Bazel 9.3.1](https://releases.bazel.build/9.3.1/release/bazel-9.3.1-linux-x86_64) and the [pinned Go archive](https://github.com/glebvmx/rattler/blob/256d6d17c77efbc04f4a104b985e787e0773b542/docs/inputs/artifacts.tsv).
-- Keep the original source archives for [rattler-stp 0.1.0](https://github.com/glebvmx/rattler-stp/releases/tag/v0.1.0) and [rattle_net_acl 0.0.2](https://github.com/glebvmx/rattle-acl-engine/releases/tag/v0.0.2). Later ACL Engine versions have separate version numbers.
+- Restore the [Control A pair](https://github.com/glebvmx/qedran/blob/256d6d17c77efbc04f4a104b985e787e0773b542/ci/stand/compiler.sha256) in a clean checkout of Rattle at `3237c1496bb7566637d2bacf51c67d8c984d4e56`. These retained tools are external prerequisites. A fresh compiler build does not identify the reference pair.
+- Use [Bazel 9.3.1](https://releases.bazel.build/9.3.1/release/bazel-9.3.1-linux-x86_64) and the [pinned Go archive](https://github.com/glebvmx/qedran/blob/256d6d17c77efbc04f4a104b985e787e0773b542/docs/inputs/artifacts.tsv).
+- Keep the original source archives for [rattler-stp 0.1.0](https://github.com/glebvmx/stp/releases/tag/v0.1.0) and [rattle_net_acl 0.0.2](https://github.com/glebvmx/acl-engine/releases/tag/v0.0.2). Later ACL Engine versions have separate version numbers.
 
 See the [stand instructions](evidence/README.md) for the full check, including both rejection controls and the guest.
 
@@ -658,4 +658,4 @@ The abstract lists model Rattler vectors and naturals model unsigned words withi
 
 The name `admit` in the VLAN and ingress code denotes packet admission. Both functions are executable, have ordinary equations and return an option. Neither can supply evidence for an arbitrary proposition. The two deliberately false clients under `tests/` must be rejected. They are excluded from the positive dependency graph.
 
-For this [pinned Rattle rule](https://github.com/glebvmx/rattler/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/bazel/rules.bzl#L239-L246), an ordinary proved binary declares a `.verdict.axioms` file only for a nonempty `axioms` attribute. The driver and probe have no such attribute. The empty-or-absent sidecar check is one diagnostic alongside review of BUILD rules, strict proof targets, matching compiler and proof digests, the standalone trust report and binary comparison.
+For this [pinned Rattle rule](https://github.com/glebvmx/qedran/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/bazel/rules.bzl#L239-L246), an ordinary proved binary declares a `.verdict.axioms` file only for a nonempty `axioms` attribute. The driver and probe have no such attribute. The empty-or-absent sidecar check is one diagnostic alongside review of BUILD rules, strict proof targets, matching compiler and proof digests, the standalone trust report and binary comparison.

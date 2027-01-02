@@ -5,13 +5,13 @@
 
 # Managed Ethernet switch
 
-[Qedran](https://github.com/glebvmx/rattler) · **Designed for AI. Verified by mathematics.**
+[Qedran](https://github.com/glebvmx/qedran) · **Designed for AI. Verified by mathematics.**
 
 AnTT results apply only to the stated properties and assumptions. Full compiler correctness remains open.
 
 [Design](DESIGN.md) · [Linux comparison](integration/PROFILE.en.md) · [Proof obligations](PROOFS.md) · [Roadmap](ROADMAP.md)
 
-A research project for a managed Ethernet switch in [Qedran](https://github.com/glebvmx/rattler). The central question is whether we can prove **the exact set of permitted outputs** of each input frame, including during configuration changes.
+A research project for a managed Ethernet switch in [Qedran](https://github.com/glebvmx/qedran). The central question is whether we can prove **the exact set of permitted outputs** of each input frame, including during configuration changes.
 
 For example, suppose VLAN 20 has four ports. A frame arrives on port 1 for a MAC learned on port 2. An egress ACL denies that packet on port 2. The intended result is an empty output list. Flooding to ports 3 and 4 would expose a known destination to other hosts.
 
@@ -19,7 +19,7 @@ The [Qedran core](bridge/src/lib.rt) implements the switch and [AnTT](PROOFS.md)
 
 ## Source package
 
-The [v0.1.11 source release](https://github.com/glebvmx/rattler-switch/releases/tag/v0.1.11) includes the switch, proofs and test sources. Place `rattler-switch-0.1.11.tar.gz` and `SHA256SUMS` in an empty directory. Check the digest against the release notes before extraction.
+The [v0.1.11 source release](https://github.com/glebvmx/l2-switch/releases/tag/v0.1.11) includes the switch, proofs and test sources. Place `rattler-switch-0.1.11.tar.gz` and `SHA256SUMS` in an empty directory. Check the digest against the release notes before extraction.
 
 ```sh
 sha256sum --check --strict SHA256SUMS &&
